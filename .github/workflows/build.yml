@@ -1,0 +1,27 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak proyek
+        run: unzip -q ChessAssistant.zip
+      - name: Unduh Stockfish
+        run: |
+          cd ChessAssistant/app/src/main/assets/engine
+          curl -fLO https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js
+          curl -fLO https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Build
+        run: cd ChessAssistant && gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChessAssistant-APK
+          path: ChessAssistant/app/build/outputs/apk/debug/app-debug.apk
